@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Lab A Timetable</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    table { border-collapse: collapse; width: 100%; margin-bottom: 20px; }
+    th, td { border: 1px solid #ccc; padding: 8px; text-align: center; }
+    th { background: #f4f4f4; }
+    .day-buttons { margin: 15px 0; }
+    button { padding: 8px 16px; border: none; background: #007BFF; color: white; cursor: pointer; margin: 4px; border-radius: 5px; }
+    button:hover { background: #0056b3; }
+  </style>
+</head>
+<body>
+  <h2>Lab A Timetable - Mark Classes</h2>
+  <div class="day-buttons">
+    <button onclick="downloadDay('Monday','csv')">Download Monday CSV</button>
+    <button onclick="downloadDay('Monday','xml')">Download Monday XML</button>
+    <button onclick="downloadDay('Tuesday','csv')">Download Tuesday CSV</button>
+    <button onclick="downloadDay('Tuesday','xml')">Download Tuesday XML</button>
+    <button onclick="downloadDay('Wednesday','csv')">Download Wednesday CSV</button>
+    <button onclick="downloadDay('Wednesday','xml')">Download Wednesday XML</button>
+    <button onclick="downloadDay('Thursday','csv')">Download Thursday CSV</button>
+    <button onclick="downloadDay('Thursday','xml')">Download Thursday XML</button>
+    <button onclick="downloadDay('Friday','csv')">Download Friday CSV</button>
+    <button onclick="downloadDay('Friday','xml')">Download Friday XML</button>
+  </div>
+
+  <table id="timetable">
+    <thead>
+      <tr>
+        <th>Day</th>
+        <th>8:00 - 8:40</th>
+        <th>8:40 - 9:20</th>
+        <th>9:20 - 10:00</th>
+        <th>10:15 - 10:55</th>
+        <th>10:55 - 11:35</th>
+        <th>11:35 - 12:10</th>
+        <th>12:20 - 12:55</th>
+        <th>12:55 - 1:30</th>
+        <th>1:55 - 2:35</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Monday</td>
+        <td>5A (LP) <input type="checkbox"></td>
+        <td></td>
+        <td></td>
+        <td>7C (DL) <input type="checkbox"></td>
+        <td>5C (LP) <input type="checkbox"></td>
+        <td>3C (LP) <input type="checkbox"></td>
+        <td>6C (DL) <input type="checkbox"></td>
+        <td>4E (DL) <input type="checkbox"></td>
+        <td>5B (LP) <input type="checkbox"></td>
+      </tr>
+      <tr>
+        <td>Tuesday</td>
+        <td>3D (DL) <input type="checkbox"></td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td>3E (DL) <input type="checkbox"></td>
+        <td>5D (DL) <input type="checkbox"></td>
+        <td>5D (LP) <input type="checkbox"></td>
+        <td>6D (DL) <input type="checkbox"></td>
+        <td>4E (LP) <input type="checkbox"></td>
+      </tr>
+      <tr>
+        <td>Wednesday</td>
+        <td>6D (DL) <input type="checkbox"></td>
+        <td></td>
+        <td></td>
+        <td>1C (LP) <input type="checkbox"></td>
+        <td>2A (LP) <input type="checkbox"></td>
+        <td>3F (LP) <input type="checkbox"></td>
+        <td>7D (DL) <input type="checkbox"></td>
+        <td>8C (DL) <input type="checkbox"></td>
+        <td>4C (LP) <input type="checkbox"></td>
+      </tr>
+      <tr>
+        <td>Thursday</td>
+        <td>7A (LP) <input type="checkbox"></td>
+        <td></td>
+        <td></td>
+        <td>8B (DL) <input type="checkbox"></td>
+        <td>5E (LP) <input type="checkbox"></td>
+        <td>6A (DL) <input type="checkbox"></td>
+        <td>4A (DL) <input type="checkbox"></td>
+        <td>6E (DL) <input type="checkbox"></td>
+        <td>2C (LP) <input type="checkbox"></td>
+      </tr>
+      <tr>
+        <td>Friday</td>
+        <td>3B (LP) <input type="checkbox"></td>
+        <td></td>
+        <td></td>
+        <td>2B (LP) <input type="checkbox"></td>
+        <td>4B (LP) <input type="checkbox"></td>
+        <td>1B (LP) <input type="checkbox"></td>
+        <td>7B (DL) <input type="checkbox"></td>
+        <td>8A (DL) <input type="checkbox"></td>
+        <td>5F (LP) <input type="checkbox"></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <script>
+    function downloadDay(day, format) {
+      let rows = document.querySelectorAll("#timetable tbody tr");
+      let headers = document.querySelectorAll("#timetable thead th");
+      let todayRow = null;
+
+      rows.forEach(row => {
+        if (row.cells[0].innerText.trim() === day) todayRow = row;
+      });
+      if (!todayRow) return;
+
+      if (format === "csv") {
+        let csv = ["Time,Class,Status"];
+        for (let i = 1; i < todayRow.cells.length; i++) {
+          let cell = todayRow.cells[i];
+          if (!cell.innerText.trim()) continue;
+          let time = headers[i].innerText.trim();
+          let text = cell.innerText.trim();
+          let checkbox = cell.querySelector("input[type=checkbox]");
+          let status = checkbox && checkbox.checked ? "Held" : "Not Held";
+          csv.push(`"${time}","${text}","${status}"`);
+        }
+        let blob = new Blob([csv.join("\n")], { type: "text/csv" });
+        let a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `${day}_status_${new Date().toISOString().split('T')[0]}.csv`;
+        a.click();
+      }
+
+      if (format === "xml") {
+        let xml = `<?xml version="1.0" encoding="UTF-8"?>\n<Day name="${day}">\n`;
+        for (let i = 1; i < todayRow.cells.length; i++) {
+          let cell = todayRow.cells[i];
+          if (!cell.innerText.trim()) continue;
+          let time = headers[i].innerText.trim();
+          let text = cell.innerText.trim();
+          let checkbox = cell.querySelector("input[type=checkbox]");
+          let status = checkbox && checkbox.checked ? "Held" : "Not Held";
+          xml += `  <Class time="${time}" status="${status}">${text}</Class>\n`;
+        }
+        xml += "</Day>";
+        let blob = new Blob([xml], { type: "application/xml" });
+        let a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `${day}_status_${new Date().toISOString().split('T')[0]}.xml`;
+        a.click();
+      }
+    }
+  </script>
+</body>
+</html>
